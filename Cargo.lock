@@ -221,33 +221,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 
 [[package]]
-name = "guest-agent"
-version = "0.1.0"
-dependencies = [
- "env_logger",
- "guest-agent-macros",
- "inventory",
- "jiff 0.2.46",
- "log",
- "serde",
- "serde_json",
- "smbios-lib",
- "systemd-journal-logger",
- "zmq",
-]
-
-[[package]]
-name = "guest-agent-macros"
-version = "0.1.0"
-dependencies = [
- "heck",
- "proc-macro-crate",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
 name = "hashbrown"
 version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -466,6 +439,33 @@ name = "once_cell_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
+
+[[package]]
+name = "outscale-guest-agent"
+version = "0.1.0"
+dependencies = [
+ "env_logger",
+ "inventory",
+ "jiff 0.2.46",
+ "log",
+ "outscale-guest-agent-macros",
+ "serde",
+ "serde_json",
+ "smbios-lib",
+ "systemd-journal-logger",
+ "zmq",
+]
+
+[[package]]
+name = "outscale-guest-agent-macros"
+version = "0.1.0"
+dependencies = [
+ "heck",
+ "proc-macro-crate",
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
 
 [[package]]
 name = "pkg-config"

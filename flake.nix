@@ -85,14 +85,13 @@
           buildInputs = [p.sodium];
           LIBCLANG_PATH = p.libclangPath;
           BINDGEN_EXTRA_CLANG_ARGS = p.bindgenExtraClangArgs;
-          cargoExtraArgs = "--locked -p guest-agent";
+          cargoExtraArgs = "--locked -p outscale-guest-agent";
         };
       in {
         default = p.craneLib.buildPackage (
           commonArgs
           // {
-            pname = "guest-agent";
-            version = "0.1.0";
+            pname = "outscale-guest-agent";
             cargoArtifacts = p.craneLib.buildDepsOnly commonArgs;
           }
         );

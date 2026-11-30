@@ -35,21 +35,21 @@ impl JsonRpcMethodRegistry {
                 panic!("duplicate method registration: {}", registration.name);
             }
             debug!(
-                target: "guest_agent::rpc",
+                target : "outscale_guest_agent::rpc",
                 "registered method {}",
                 registration.name
             );
         }
 
         info!(
-            target: "guest_agent::rpc",
+            target : "outscale_guest_agent::rpc",
             "JSON-RPC registry ready ({} method{})",
             methods.len(),
             if methods.len() == 1 { "" } else { "s" }
         );
-        if log::log_enabled!(target: "guest_agent::rpc", log::Level::Debug) {
+        if log::log_enabled!(target : "outscale_guest_agent::rpc", log::Level::Debug) {
             for name in methods.keys() {
-                debug!(target: "guest_agent::rpc", " - {name}");
+                debug!(target : "outscale_guest_agent::rpc", " - {name}");
             }
         }
 
@@ -75,14 +75,14 @@ impl JsonRpcMethodRegistry {
             .unwrap_or_else(|| "-".into());
 
         debug!(
-            target: "guest_agent::rpc",
+            target : "outscale_guest_agent::rpc",
             "dispatch method={} id={id_log}",
             req.method
         );
 
         let Some(reg) = self.get(&req.method) else {
             warn!(
-                target: "guest_agent::rpc",
+                target : "outscale_guest_agent::rpc",
                 "method not found: {} id={id_log}",
                 req.method
             );
@@ -91,7 +91,7 @@ impl JsonRpcMethodRegistry {
 
         let params = req.params.clone().unwrap_or_else(|| serde_json::json!({}));
         debug!(
-            target: "guest_agent::rpc",
+            target : "outscale_guest_agent::rpc",
             "calling {} id={id_log} params={}",
             reg.name,
             params
@@ -101,7 +101,7 @@ impl JsonRpcMethodRegistry {
         match &outcome {
             Ok(result) => {
                 debug!(
-                    target: "guest_agent::rpc",
+                    target : "outscale_guest_agent::rpc",
                     "method {} ok id={id_log} result={}",
                     reg.name,
                     result
@@ -109,7 +109,7 @@ impl JsonRpcMethodRegistry {
             }
             Err(err) => {
                 warn!(
-                    target: "guest_agent::rpc",
+                    target : "outscale_guest_agent::rpc",
                     "method {} error id={id_log} code={} message={}",
                     reg.name,
                     err.code,

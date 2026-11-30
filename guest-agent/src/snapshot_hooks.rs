@@ -97,11 +97,11 @@ fn collect_hooks(dir: &Path) -> std::io::Result<Vec<PathBuf>> {
             continue;
         };
         if !is_run_parts_name(name) {
-            debug!(target: "guest_agent::snapshot", "skip non run-parts name: {name}");
+            info!(target : "outscale_guest_agent::snapshot", "skip non run-parts name: {name}");
             continue;
         }
         if !is_executable(&path) {
-            debug!(target: "guest_agent::snapshot", "skip non-executable: {}", path.display());
+            warn!(target : "outscale_guest_agent::snapshot", "skip non-executable: {}", path.display());
             continue;
         }
         hooks.push(path);
@@ -121,12 +121,12 @@ fn drain_stdio(pipe: impl Read, phase: &str, script: &str, stderr: bool) {
         }
         if stderr {
             warn!(
-                target: "guest_agent::snapshot",
+                target : "outscale_guest_agent::snapshot",
                 "hook stderr phase={phase} script={script}: {line}"
             );
         } else {
             debug!(
-                target: "guest_agent::snapshot",
+                target : "outscale_guest_agent::snapshot",
                 "hook stdout phase={phase} script={script}: {line}"
             );
         }
@@ -140,7 +140,7 @@ fn run_hook_script(
     deadline: jiff::Timestamp,
 ) -> Result<(), String> {
     info!(
-        target: "guest_agent::snapshot",
+        target : "outscale_guest_agent::snapshot",
         "hook start phase={} script={}",
         phase.as_str(),
         path.display()
@@ -174,7 +174,7 @@ fn run_hook_script(
 
     if status.success() {
         info!(
-            target: "guest_agent::snapshot",
+            target : "outscale_guest_agent::snapshot",
             "hook ok phase={} script={}",
             phase.as_str(),
             path.display()
@@ -209,14 +209,14 @@ fn wait_child_deadline(
     }
 
     warn!(
-        target: "guest_agent::snapshot",
+        target : "outscale_guest_agent::snapshot",
         "hook timeout, killing {}",
         path.display()
     );
     if let Err(e) = child.kill() {
         // ESRCH here just means the child exited between try_wait and kill.
         debug!(
-            target: "guest_agent::snapshot",
+            target : "outscale_guest_agent::snapshot",
             "hook kill {} failed: {e}",
             path.display()
         );
@@ -238,7 +238,7 @@ fn wait_child_deadline(
                 thread::sleep(Duration::from_millis(20));
             }
             Err(e) => {
-                error!(target: "guest_agent::snapshot", "hook {} reap error: {e}", path.display());
+                error!(target : "outscale_guest_agent::snapshot", "hook {} reap error: {e}", path.display());
                 thread::sleep(Duration::from_millis(20));
             }
         }
@@ -256,8 +256,8 @@ pub fn run_hooks(
         .find(|d| d.exists());
 
     let Some(dir) = dir else {
-        debug!(
-            target: "guest_agent::snapshot",
+        info!(
+            target : "outscale_guest_agent::snapshot",
             "no hooks dir phase={} (ok)",
             phase.as_str()
         );
@@ -269,8 +269,8 @@ pub fn run_hooks(
         deadline.unwrap_or_else(|| jiff::Timestamp::now() + Duration::from_millis(DEFAULT_TIMEOUT));
 
     if hooks.is_empty() {
-        debug!(
-            target: "guest_agent::snapshot",
+        info!(
+            target : "outscale_guest_agent::snapshot",
             "no hooks phase={} dir={}",
             phase.as_str(),
             dir.display()
@@ -279,7 +279,7 @@ pub fn run_hooks(
     }
 
     info!(
-        target: "guest_agent::snapshot",
+        target : "outscale_guest_agent::snapshot",
         "running {} hook(s) phase={} dir={}",
         hooks.len(),
         phase.as_str(),
@@ -306,25 +306,25 @@ pub fn begin(env: &Snapshot, deadline: String) -> Result<(), String> {
     let deadline: Option<jiff::Timestamp> = match deadline.parse() {
         Ok(t) => Some(t),
         Err(e) => {
-            error!(target: "guest_agent::snapshot", "snapshot_begin: could not parse deadline: {e}");
+            error!(target : "outscale_guest_agent::snapshot", "snapshot_begin: could not parse deadline: {e}");
             None
         }
     };
 
     run_hooks(Phase::Begin, env, deadline).inspect_err(
-        |e| error!(target: "guest_agent::snapshot", "snapshot_begin hooks failed: {e}"),
+        |e| error!(target : "outscale_guest_agent::snapshot", "snapshot_begin hooks failed: {e}"),
     )
 }
 
 pub fn commit(env: &Snapshot) -> Result<(), String> {
     run_hooks(Phase::Commit, env, None).inspect_err(
-        |e| error!(target: "guest_agent::snapshot", "snapshot_commit hooks failed: {e}"),
+        |e| error!(target : "outscale_guest_agent::snapshot", "snapshot_commit hooks failed: {e}"),
     )
 }
 
 pub fn completed(env: &Snapshot) -> Result<(), String> {
     run_hooks(Phase::Completed, env, None).inspect_err(
-        |e| error!(target: "guest_agent::snapshot", "snapshot_completed hooks failed: {e}"),
+        |e| error!(target : "outscale_guest_agent::snapshot", "snapshot_completed hooks failed: {e}"),
     )
 }
 
