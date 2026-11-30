@@ -9,7 +9,10 @@ pub fn setup_logger() {
             .install()
             .expect("could not install systemd journal");
     } else {
-        env_logger::init();
+        env_logger::Builder::new()
+            .filter(None, log::LevelFilter::Trace)
+            .default_format()
+            .init();
     }
 
     let level = std::env::var("RUST_LOG")
