@@ -1,5 +1,5 @@
 [package]
-name = "guest-agent"
+name = "outscale-guest-agent"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -11,7 +11,7 @@ categories = ["network-programming", "os"]
 keywords = ["outscale", "guest-agent"]
 
 [dependencies]
-guest-agent-macros = { path = "../guest-agent-macros" }
+outscale-guest-agent-macros = { path = "../guest-agent-macros" }
 zmq = { path = "../zmq" }
 inventory = "0.3.24"
 serde = { version = "1.0.229", features = ["derive"] }

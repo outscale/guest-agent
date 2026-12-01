@@ -34,16 +34,16 @@ fn expand_json_rpc_method(function: ItemFn) -> syn::Result<proc_macro2::TokenStr
         ));
     }
 
-    let runtime_crate = crate_name("guest-agent").map_err(|error| {
+    let runtime_crate = crate_name("outscale-guest-agent").map_err(|error| {
         syn::Error::new(
             Span::call_site(),
-            format!("could not locate the `guest-agent` crate: {error}"),
+            format!("could not locate the `outscale-guest-agent` crate: {error}"),
         )
     })?;
 
     // Always use the package lib path so bin targets in this package resolve too.
     let runtime = match runtime_crate {
-        FoundCrate::Itself => quote!(::guest_agent),
+        FoundCrate::Itself => quote!(::outscale_guest_agent),
         FoundCrate::Name(name) => {
             let identifier = format_ident!("{}", name.replace('-', "_"));
 
@@ -110,7 +110,7 @@ fn expand_json_rpc_method(function: ItemFn) -> syn::Result<proc_macro2::TokenStr
                 },
                 ::core::result::Result::Err(error) => ::core::result::Result::Err(
                     #runtime::rpc_models::RpcError::from(error)
-                ),
+                )
             }
         }
     } else {

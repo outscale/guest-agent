@@ -52,7 +52,7 @@ pub fn load_or_create_agent_keys() -> Result<CurveKeyPair, String> {
     let candidates = state_dir_candidates();
 
     debug!(
-        target: "guest_agent::curve",
+        target : "outscale_guest_agent::curve",
         "state dir candidates: {:?}",
         candidates.iter().map(|p| p.display().to_string()).collect::<Vec<_>>()
     );
@@ -66,7 +66,7 @@ pub fn load_or_create_agent_keys() -> Result<CurveKeyPair, String> {
             match (read_key_file(&public_path), read_key_file(&secret_path)) {
                 (Ok(public), Ok(secret)) => {
                     info!(
-                        target: "guest_agent::curve",
+                        target : "outscale_guest_agent::curve",
                         "loaded agent CURVE keys from {}",
                         dir.display()
                     );
@@ -74,7 +74,7 @@ pub fn load_or_create_agent_keys() -> Result<CurveKeyPair, String> {
                 }
                 (Err(e), _) | (_, Err(e)) => {
                     warn!(
-                        target: "guest_agent::curve",
+                        target : "outscale_guest_agent::curve",
                         "failed reading keys in {}: {e}",
                         dir.display()
                     );
@@ -91,7 +91,7 @@ pub fn load_or_create_agent_keys() -> Result<CurveKeyPair, String> {
 
         if let Err(e) = fs::create_dir_all(dir) {
             debug!(
-                target: "guest_agent::curve",
+                target : "outscale_guest_agent::curve",
                 "skip state dir {}: mkdir failed: {e}",
                 dir.display()
             );
@@ -106,7 +106,7 @@ pub fn load_or_create_agent_keys() -> Result<CurveKeyPair, String> {
 
         if let Err(e) = write_key_file(&public_path, &public) {
             warn!(
-                target: "guest_agent::curve",
+                target : "outscale_guest_agent::curve",
                 "failed writing public key to {}: {e}",
                 public_path.display()
             );
@@ -116,13 +116,13 @@ pub fn load_or_create_agent_keys() -> Result<CurveKeyPair, String> {
         if let Err(e) = write_key_file(&secret_path, &secret) {
             if let Err(rm) = fs::remove_file(&public_path) {
                 warn!(
-                    target: "guest_agent::curve",
+                    target : "outscale_guest_agent::curve",
                     "failed removing partial public key {}: {rm}",
                     public_path.display()
                 );
             }
             warn!(
-                target: "guest_agent::curve",
+                target : "outscale_guest_agent::curve",
                 "failed writing secret key to {}: {e}",
                 secret_path.display()
             );
@@ -130,7 +130,7 @@ pub fn load_or_create_agent_keys() -> Result<CurveKeyPair, String> {
             continue;
         }
         info!(
-            target: "guest_agent::curve",
+            target : "outscale_guest_agent::curve",
             "generated and stored agent CURVE keys in {}",
             dir.display()
         );
@@ -159,7 +159,7 @@ fn read_key_file(path: &Path) -> Result<String, String> {
     // enforce 0o600 on existing files too
     if let Err(e) = fs::set_permissions(path, fs::Permissions::from_mode(KEY_MODE)) {
         warn!(
-            target: "guest_agent::curve",
+            target : "outscale_guest_agent::curve",
             "failed enforcing key mode on {}: {e}",
             path.display()
         );
@@ -215,7 +215,7 @@ fn metadata_addr() -> (String, u16) {
             return (h.to_owned(), port);
         }
         warn!(
-            target: "guest_agent::curve",
+            target : "outscale_guest_agent::curve",
             "invalid GUEST_AGENT_METADATA_ADDR={raw:?}, using default"
         );
     }
