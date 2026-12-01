@@ -1,4 +1,4 @@
-## **guest-agent**
+## **OUTSCALE guest-agent**
 
 [![Project Stage](https://docs.outscale.com/fr/userguide/_images/Project-Sandbox-yellow.svg)](https://docs.outscale.com/en/userguide/Open-Source-Projects.html) [![](https://dcbadge.limes.pink/api/server/HUVtY5gT6s?style=flat&theme=default-inverted)](https://discord.gg/HUVtY5gT6s)
 
@@ -25,7 +25,7 @@
 
 ## 🧭 Overview
 
-**guest-agent** is the OUTSCALE guest agent: a small daemon that runs inside a
+**outscale-guest-agent** is the OUTSCALE guest agent: a small daemon that runs inside a
 VM and speaks with host.
 
 ---
@@ -33,7 +33,7 @@ VM and speaks with host.
 ## ✅ Requirements
 
 - Rust toolchain (edition 2024)
-- CMake + C toolchain (bundled libzmq build via `zmq-src`)
+- CMake, Pkg-config and C++ toolchain (bundled libzmq build via `zmq-src`)
 - Libclang (`libclang-dev` on Debian-like, `clang-devel` on Fedora)
 - libsodium headers and static archive (`libsodium.a`; `libsodium-dev` on Debian/Ubuntu)
 - Linux guest with systemd (for packaged installs)
@@ -55,19 +55,21 @@ Packages are Sigstore-signed; see
 ```bash
 git clone https://github.com/outscale/guest-agent.git
 cd guest-agent
-cargo build --release -p guest-agent
+git submodule init --update --recursive
+pushd zmq-src/vendor && git apply ../zmq.diff && popd
+cargo build --release -p outscale-guest-agent
 ```
 
-Binary: `target/release/guest-agent`.
+Binary: `target/release/outscale-guest-agent`.
 
 ### Option 3: Package
 
 ```bash
 # Debian / Ubuntu
-cargo deb -p guest-agent
+cargo deb -p outscale-guest-agent
 
 # RPM (no rpmbuild; needs a prior release build)
-cargo build --release -p guest-agent
+cargo build --release -p outscale-guest-agent
 cargo generate-rpm -p guest-agent
 ```
 
@@ -77,7 +79,7 @@ cargo generate-rpm -p guest-agent
 
 ```bash
 # foreground
-./target/release/guest-agent
+./target/release/outscale-guest-agent
 
 # packaged
 sudo systemctl enable --now guest-agent
@@ -91,7 +93,7 @@ See [docs/hooks.md](docs/hooks.md) for discovery, environment, time limits and o
 
 ## 📜 License
 
-**guest-agent** is released under the BSD 3-Clause license.
+**outscale-guest-agent** is released under the BSD 3-Clause license.
 
 © 2026 Outscale SAS
 

@@ -11,8 +11,8 @@ authentic and have not been tampered with.
 Each [GitHub release](https://github.com/outscale/guest-agent/releases) ships, alongside
 the `.deb` / `.rpm` packages:
 
-- A **checksums file** (`guest-agent_<version>_checksums.txt`) with SHA-256 hashes of all release artifacts
-- A **signature bundle** (`guest-agent_<version>_checksums.txt.sigstore.json`) containing the
+- A **checksums file** (`outscale-guest-agent_<version>_checksums.txt`) with SHA-256 hashes of all release artifacts
+- A **signature bundle** (`outscale-guest-agent_<version>_checksums.txt.sigstore.json`) containing the
   cryptographic signature and verification metadata for the checksums file
 
 The signature uses the Sigstore infrastructure:
@@ -32,17 +32,17 @@ Verify signatures with the `cosign` CLI tool.
 Download the package plus the two signature files from the
 [releases page](https://github.com/outscale/guest-agent/releases):
 
-- `guest-agent_<version>_<os>_<arch>.deb` (or `.rpm`)
-- `guest-agent_<version>_checksums.txt`
-- `guest-agent_<version>_checksums.txt.sigstore.json`
+- `outscale-guest-agent_<version>_<os>_<arch>.deb` (or `.rpm`)
+- `outscale-guest-agent_<version>_checksums.txt`
+- `outscale-guest-agent_<version>_checksums.txt.sigstore.json`
 
 Example for Debian/Ubuntu x86_64:
 
 ```sh
 VERSION="0.1.0"
-curl -LO "https://github.com/outscale/guest-agent/releases/download/${VERSION}/guest-agent_${VERSION}-1_amd64.deb"
-curl -LO "https://github.com/outscale/guest-agent/releases/download/${VERSION}/guest-agent_${VERSION}_checksums.txt"
-curl -LO "https://github.com/outscale/guest-agent/releases/download/${VERSION}/guest-agent_${VERSION}_checksums.txt.sigstore.json"
+curl -LO "https://github.com/outscale/guest-agent/releases/download/${VERSION}/outscale-guest-agent_${VERSION}-1_amd64.deb"
+curl -LO "https://github.com/outscale/guest-agent/releases/download/${VERSION}/outscale-guest-agent_${VERSION}_checksums.txt"
+curl -LO "https://github.com/outscale/guest-agent/releases/download/${VERSION}/outscale-guest-agent_${VERSION}_checksums.txt.sigstore.json"
 ```
 
 ### Step 2: Verify the Checksums File Using Cosign
@@ -54,7 +54,7 @@ cosign verify-blob \
   --bundle "guest-agent_${VERSION}_checksums.txt.sigstore.json" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
   --certificate-identity-regexp "^https://github.com/outscale/guest-agent/" \
-  "guest-agent_${VERSION}_checksums.txt"
+  "outscale-guest-agent_${VERSION}_checksums.txt"
 ```
 
 Expected output:
@@ -68,13 +68,13 @@ Verified OK
 Once the checksums file is verified, check your package against it:
 
 ```sh
-sha256sum -c "guest-agent_${VERSION}_checksums.txt" --ignore-missing
+sha256sum -c "outscale-guest-agent_${VERSION}_checksums.txt" --ignore-missing
 ```
 
 Expected output:
 
 ```
-guest-agent_<version>_<os>_<arch>.deb: OK
+outscale-guest-agent_<version>_<os>_<arch>.deb: OK
 ```
 
 ### Certificate Identity Details
