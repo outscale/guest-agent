@@ -85,9 +85,17 @@ cargo generate-rpm -p guest-agent
 sudo systemctl enable --now guest-agent
 ```
 
-Snapshot hooks live under `/etc/guest-agent/` and follow `run-parts` naming.
-Examples ship in `contrib/snapshot-hooks/` (installed with a `.disable` suffix).
-See [docs/hooks.md](docs/hooks.md) for discovery, environment, time limits and ordering.
+### Snapshot hooks
+
+An OUTSCALE snapshot captures only what is on the volume, at a time you don't
+control, and can take minutes. Data that applications or the filesystem are still
+writing can be captured half-written. Snapshot hooks prevent this by pausing
+applications (MySQL, PostgreSQL, Redis, Kubernetes pods…) and freezing the
+filesystem during the snapshot. They are installed disabled, under
+`/etc/guest-agent/`.
+
+To find out whether you need them, and how to enable them, see
+[docs/hooks.md](docs/hooks.md#do-i-need-hooks).
 
 ---
 
