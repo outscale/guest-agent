@@ -7,6 +7,10 @@ captures a consistent volume.
 The packages install every example hook disabled. Until you enable one, the agent changes nothing on your
 volumes.
 
+> [!IMPORTANT]
+> The example hooks and the [recipes](#recipes) are only examples, provided without warranty. Adapt them to
+> your environment, test them, and check that you can restore your snapshots before you rely on them.
+
 - [Do I need hooks?](#do-i-need-hooks)
 - [How a snapshot runs](#how-a-snapshot-runs)
 - [Quick start: crash-consistent snapshots](#quick-start-crash-consistent-snapshots)

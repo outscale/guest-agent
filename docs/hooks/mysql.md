@@ -2,6 +2,10 @@
 
 A recipe of [Snapshot hooks](../hooks.md).
 
+> [!IMPORTANT]
+> This recipe is only an example, provided without warranty. Adapt it to your environment, test it, and
+> check that you can restore your snapshots before you rely on them.
+
 These two hooks make the snapshot of a MySQL or MariaDB server *application-consistent*:
 
 - In begin, before `50-fsfreeze` freezes the volume, `45-mysql-lock` takes MySQL's global read lock
