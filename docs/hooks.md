@@ -154,16 +154,16 @@ log "$SERVICE stopped"
 #!/usr/bin/env bash
 # /etc/guest-agent/snapshot-completed.d/55-start-myapp
 # Starts myapp again if 45-stop-myapp stopped it.
-set -uo pipefail
+set -euo pipefail
 source /etc/guest-agent/lib.sh
 
 SERVICE=myapp.service
 MARK=${STATE_DIRECTORY:-/var/lib/guest-agent}/stopped-$SERVICE
 
 [[ -e $MARK ]] || exit 0
-systemctl start --no-block "$SERVICE" && log "$SERVICE started"
 rm -f "$MARK"
-exit 0   # a failing completed hook skips the next volumes' thaw
+systemctl start --no-block "$SERVICE"   # if it fails, the hook fails: reported to the host
+log "$SERVICE started"
 ```
 
 Set `SERVICE` and `DATA_DIR`, make both files executable (`sudo chmod 755 …`) and enable
