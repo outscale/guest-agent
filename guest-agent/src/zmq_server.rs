@@ -1,3 +1,5 @@
+use std::sync::atomic::AtomicU32;
+use std::sync::atomic::Ordering;
 use std::{borrow::Cow, thread, time::Duration};
 
 use log::{debug, error, info, warn};
@@ -7,7 +9,7 @@ const ZAP_DOMAIN: &str = "*";
 
 /// Fatal setup error: log and exit so the supervisor restarts the agent.
 fn die(action: &str, name: &str, e: impl std::fmt::Display) -> ! {
-    error!(target: "guest_agent::zmq", "{action} {name}: {e}");
+    error!(target : "outscale_guest_agent::zmq", "{action} {name}: {e}");
     std::process::exit(1);
 }
 
@@ -51,7 +53,7 @@ impl Listener {
     fn open(
         self,
         ctx: &zmq::ZmqContext,
-        key: &guest_agent::curve::CurveKeyPair,
+        key: &outscale_guest_agent::curve::CurveKeyPair,
     ) -> Result<zmq::ZmqSocket, zmq::ZmqError> {
         let (socket_type, identity): (_, &[u8]) = match self {
             Self::Pubkey | Self::Healthcheck => (zmq::ZMQ_REP, b"osc-agent-guest-pubkey"),
@@ -75,7 +77,7 @@ impl Listener {
         }
         let endpoint = self.endpoint();
         sock.bind(&endpoint)?;
-        info!(target: "guest_agent::zmq", "{} listening on {endpoint}", self.name());
+        info!(target : "outscale_guest_agent::zmq", "{} listening on {endpoint}", self.name());
         Ok(sock)
     }
 }
@@ -83,7 +85,7 @@ impl Listener {
 fn serve_rep(
     listener: Listener,
     ctx: &zmq::ZmqContext,
-    key: &guest_agent::curve::CurveKeyPair,
+    key: &outscale_guest_agent::curve::CurveKeyPair,
     handle_rpc: fn(&[u8]) -> Option<Vec<u8>>,
 ) {
     let name = listener.name();
@@ -95,7 +97,7 @@ fn serve_rep(
             let frames = match sock.recv_multipart(0) {
                 Ok(f) => f,
                 Err(e) => {
-                    error!(target: "guest_agent::zmq", "{name} recv: {e}");
+                    error!(target : "outscale_guest_agent::zmq", "{name} recv: {e}");
                     break;
                 }
             };
@@ -108,11 +110,11 @@ fn serve_rep(
             match sock.send_multipart(&[reply.as_slice()], 0) {
                 Ok(()) => {}
                 Err(e) if e.is_eagain() => {
-                    warn!(target: "guest_agent::zmq", "{name} send EAGAIN — recreating socket");
+                    warn!(target : "outscale_guest_agent::zmq", "{name} send EAGAIN — recreating socket");
                     break;
                 }
                 Err(e) => {
-                    error!(target: "guest_agent::zmq", "{name} send failed ({e}) — recreating socket");
+                    error!(target : "outscale_guest_agent::zmq", "{name} send failed ({e}) — recreating socket");
                     break;
                 }
             }
@@ -128,7 +130,7 @@ fn serve_router(sock: zmq::ZmqSocket, handle_rpc: fn(&[u8]) -> Option<Vec<u8>>) 
             Ok(_) => continue,
             Err(e) if e.is_eagain() => continue,
             Err(e) => {
-                error!(target: "guest_agent::zmq", "rpc ROUTER poll: {e}");
+                error!(target : "outscale_guest_agent::zmq", "rpc ROUTER poll: {e}");
                 continue;
             }
         }
@@ -137,19 +139,19 @@ fn serve_router(sock: zmq::ZmqSocket, handle_rpc: fn(&[u8]) -> Option<Vec<u8>>) 
             Ok(f) => f,
             Err(e) if e.is_eagain() => continue,
             Err(e) => {
-                error!(target: "guest_agent::zmq", "rpc ROUTER recv: {e}");
+                error!(target : "outscale_guest_agent::zmq", "rpc ROUTER recv: {e}");
                 continue;
             }
         };
 
         // ROUTER envelope: [routing_id, ...payload]
         let Some(routing_id) = frames.first() else {
-            warn!(target: "guest_agent::zmq", "rpc ROUTER empty multipart");
+            warn!(target : "outscale_guest_agent::zmq", "rpc ROUTER empty multipart");
             continue;
         };
         let payload = frames.last().map(Vec::as_slice).unwrap_or(&[]);
         debug!(
-            target: "guest_agent::zmq",
+            target : "outscale_guest_agent::zmq",
             "rpc ROUTER request frames={} routing_id_len={}",
             frames.len(),
             routing_id.len()
@@ -161,11 +163,11 @@ fn serve_router(sock: zmq::ZmqSocket, handle_rpc: fn(&[u8]) -> Option<Vec<u8>>) 
         match sock.send_multipart(&[routing_id.as_slice(), reply.as_slice()], 0) {
             Ok(()) => {}
             Err(e) if e.is_eagain() => {
-                warn!(target: "guest_agent::zmq", "rpc ROUTER send EAGAIN — dropping reply");
+                warn!(target : "outscale_guest_agent::zmq", "rpc ROUTER send EAGAIN — dropping reply");
                 continue;
             }
             Err(e) => {
-                error!(target: "guest_agent::zmq", "rpc ROUTER send: {e}");
+                error!(target : "outscale_guest_agent::zmq", "rpc ROUTER send: {e}");
                 continue;
             }
         }
@@ -184,7 +186,7 @@ fn serve_zap(sock: zmq::ZmqSocket) {
         let frames = match sock.recv_multipart(0) {
             Ok(f) => f,
             Err(e) => {
-                error!(target: "guest_agent::zmq", "zap recv: {e}");
+                error!(target : "outscale_guest_agent::zmq", "zap recv: {e}");
                 continue;
             }
         };
@@ -193,10 +195,15 @@ fn serve_zap(sock: zmq::ZmqSocket) {
 
         let reply: [&[u8]; 6] = [b"1.0", request_id.as_slice(), status, b"", b"", b""];
         if let Err(e) = sock.send_multipart(&reply, 0) {
-            error!(target: "guest_agent::zmq", "zap send: {e}");
+            error!(target : "outscale_guest_agent::zmq", "zap send: {e}");
         }
     }
 }
+
+static ZAP_FAILURE_COUNTER: &AtomicU32 = {
+    static COUNTER: AtomicU32 = AtomicU32::new(0);
+    &COUNTER
+};
 
 fn zap_auth(frames: &[Vec<u8>]) -> &'static [u8] {
     if frames.first().map(Vec::as_slice) != Some(b"1.0".as_slice()) {
@@ -207,37 +214,46 @@ fn zap_auth(frames: &[Vec<u8>]) -> &'static [u8] {
             .iter()
             .map(|f| String::from_utf8_lossy(f).into_owned())
             .collect();
-        warn!(target: "guest_agent::zmq", "zap: unexpected mechanism, denying ({dump:?})");
+        warn!(target : "outscale_guest_agent::zmq", "zap: unexpected mechanism, denying ({dump:?})");
         return b"400";
     }
     let Some(credential) = frames.get(6) else {
-        warn!(target: "guest_agent::zmq", "zap: missing CURVE credential, denying");
+        warn!(target : "outscale_guest_agent::zmq", "zap: missing CURVE credential, denying");
         return b"400";
     };
     let Ok(client_key) = zmq::z85_encode(credential) else {
-        warn!(target: "guest_agent::zmq", "zap: malformed CURVE credential, denying");
+        warn!(target : "outscale_guest_agent::zmq", "zap: malformed CURVE credential, denying");
         return b"400";
     };
 
     if crate::HOST_PUBLIC_KEY.get().is_none()
-        && let Some(key) = guest_agent::curve::fetch_metadata_curve()
+        && let Some(key) = outscale_guest_agent::curve::fetch_metadata_curve()
             .ok()
             .and_then(|m| m.peer_public_key)
     {
-        warn!(target: "guest_agent::zmq", "zap: pinned host key {key} (metadata retry)");
+        warn!(target : "outscale_guest_agent::zmq", "zap: pinned host key {key} (metadata retry)");
         if crate::HOST_PUBLIC_KEY.set(key).is_err() {
-            debug!(target: "guest_agent::zmq", "zap: host key already pinned");
+            warn!(target : "outscale_guest_agent::zmq", "zap: host key already pinned");
         }
     }
 
     match crate::HOST_PUBLIC_KEY.get() {
-        Some(pinned) if pinned == &client_key => b"200",
+        Some(pinned) if pinned == &client_key => {
+            ZAP_FAILURE_COUNTER.store(0, Ordering::SeqCst);
+            debug!(target : "outscale_guest_agent::zmq", "zap: allowing known client {client_key}");
+            b"200"
+        }
         Some(pinned) => {
-            warn!(target: "guest_agent::zmq", "zap: rejecting client key {client_key}, pinned {pinned}");
+            warn!(target : "outscale_guest_agent::zmq", "zap: rejecting client key {client_key}, pinned {pinned}");
+            ZAP_FAILURE_COUNTER.fetch_add(1, Ordering::SeqCst);
+            if ZAP_FAILURE_COUNTER.load(Ordering::SeqCst) >= 10 {
+                error!(target : "outscale_guest_agent::zmq", "zap: too many auth failures, exiting");
+                std::process::exit(1);
+            }
             b"400"
         }
         None => {
-            warn!(target: "guest_agent::zmq", "zap: no host key available, allowing client {client_key}");
+            warn!(target : "outscale_guest_agent::zmq", "zap: no host key available, allowing client {client_key}");
             b"200"
         }
     }
@@ -245,7 +261,7 @@ fn zap_auth(frames: &[Vec<u8>]) -> &'static [u8] {
 
 pub(super) fn run(
     ctx: zmq::ZmqContext,
-    key: &guest_agent::curve::CurveKeyPair,
+    key: &outscale_guest_agent::curve::CurveKeyPair,
     handle_rpc: fn(&[u8]) -> Option<Vec<u8>>,
     handle_bootstrap: fn(&[u8]) -> Option<Vec<u8>>,
 ) -> ! {
@@ -283,7 +299,7 @@ pub(super) fn run(
                 .unwrap_or_else(|e| die("spawn", name, e)),
         );
     }
-    info!(target: "guest_agent", "listeners running");
+    info!(target : "outscale_guest_agent", "listeners running");
 
     let origin = 'outer: loop {
         for (i, handle) in threads.iter().enumerate() {
@@ -299,9 +315,9 @@ pub(super) fn run(
         .expect("origin was produced by enumerating threads");
     let name = handle.thread().name().unwrap_or_default().to_owned();
     if let Err(e) = handle.join() {
-        error!(target: "guest_agent", "thread {name} panicked: {e:?}");
+        error!(target : "outscale_guest_agent", "thread {name} panicked: {e:?}");
     } else {
-        error!(target: "guest_agent", "thread {name} exited unexpectedly");
+        error!(target : "outscale_guest_agent", "thread {name} exited unexpectedly");
     }
     std::process::exit(1);
 }

@@ -1,11 +1,10 @@
 [package]
-name = "guest-agent-macros"
+name = "outscale-guest-agent-macros"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 description = "Proc-macros for OUTSCALE guest-agent JSON-RPC methods"
 publish = false
 

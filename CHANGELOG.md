@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - `docs/hooks.md`: describe per-phase discovery, `MOUNT_POINT` (a block device),
   the actual time limits and SIGKILL scope, and the shipped example hooks and
   their order. Link it from the README.
+- `docs/hooks.md` rewritten as a guide: whether you need hooks, how a snapshot
+  runs, a quick start, how to write and test hooks, the hooks' sandbox, known
+  limitations and how to recover from an interrupted snapshot. New recipes with
+  tested example hooks in `docs/hooks/`: MySQL and MariaDB, PostgreSQL, Redis
+  and Valkey, and pods on Kubernetes nodes.
 
 ### ⚰️ Deprecated
 - (nothing yet)

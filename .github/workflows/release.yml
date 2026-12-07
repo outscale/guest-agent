@@ -10,14 +10,14 @@ permissions:
 
 jobs:
   package:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
           persist-credentials: false
-      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
-      - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31.11.5
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
       - run: |
@@ -37,8 +37,8 @@ jobs:
           cargo install --locked cargo-generate-rpm --version 0.21.0
       - name: Build packages
         run: |
-          cargo build --release --locked -p guest-agent
-          cargo deb -p guest-agent --no-build
+          cargo build --release --locked -p outscale-guest-agent
+          cargo deb -p outscale-guest-agent --no-build
           cargo generate-rpm -p guest-agent --target "${CARGO_BUILD_TARGET}"
         env:
           RUSTFLAGS: "-C target-feature=+crt-static"
@@ -48,9 +48,9 @@ jobs:
           VERSION: ${{ github.event.release.tag_name }}
           CARGO_BUILD_TARGET: "x86_64-unknown-linux-gnu"
         run: |
-          (cd target/debian && sha256sum *.deb) > "guest-agent_${VERSION}_checksums.txt"
-          (cd "target/${CARGO_BUILD_TARGET}/generate-rpm" && sha256sum *.rpm) >> "guest-agent_${VERSION}_checksums.txt"
-          cosign sign-blob --yes --bundle "guest-agent_${VERSION}_checksums.txt.sigstore.json" "guest-agent_${VERSION}_checksums.txt"
+          (cd target/debian && sha256sum *.deb) > "outscale-guest-agent_${VERSION}_checksums.txt"
+          (cd "target/${CARGO_BUILD_TARGET}/generate-rpm" && sha256sum *.rpm) >> "outscale-guest-agent_${VERSION}_checksums.txt"
+          cosign sign-blob --yes --bundle "outscale-guest-agent_${VERSION}_checksums.txt.sigstore.json" "outscale-guest-agent_${VERSION}_checksums.txt"
       - name: Upload release packages
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,6 +60,6 @@ jobs:
           gh release upload "$RELEASE_TAG" \
             target/debian/*.deb \
             target/x86_64-unknown-linux-gnu/generate-rpm/*.rpm \
-            "guest-agent_${RELEASE_TAG}_checksums.txt" \
-            "guest-agent_${RELEASE_TAG}_checksums.txt.sigstore.json" \
+            "outscale-guest-agent_${RELEASE_TAG}_checksums.txt" \
+            "outscale-guest-agent_${RELEASE_TAG}_checksums.txt.sigstore.json" \
             --clobber
