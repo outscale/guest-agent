@@ -18,12 +18,6 @@ pub fn check() -> Result<(), String> {
         diags.push("OUTSCALE Guest Agent run only on `3DS Outscale VM`");
     }
 
-    if let Some(chip) = data.find_map(|sys_info: SMBiosSystemInformation| sys_info.version().ok())
-        && !chip.starts_with("pc-q35-")
-    {
-        diags.push("OUTSCALE Guest Agent run only on `pc-q35`");
-    }
-
     if !diags.is_empty() {
         Err(diags.join(", "))
     } else {
